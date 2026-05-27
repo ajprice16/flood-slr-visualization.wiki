@@ -154,6 +154,10 @@ wiki/      The pages you are reading
 
 ## License and attribution
 
-The dataset and basemap providers retain their own licenses — see [Data Sources](Data-Sources)
-for a full attribution table. The source code in this repository is currently unlicensed;
-treat it as proprietary unless a license file is added.
+The source code is released under the [MIT License](https://github.com/ajprice16/flood-slr-visualization/blob/main/LICENSE).
+The datasets and basemap providers retain their own licenses — see [Data Sources](Data-Sources)
+for the full attribution table.
+
+Contributions are welcome — see
+[CONTRIBUTING.md](https://github.com/ajprice16/flood-slr-visualization/blob/main/CONTRIBUTING.md)
+for the workflow.
