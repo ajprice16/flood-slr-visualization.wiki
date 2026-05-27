@@ -84,17 +84,16 @@ show `0`.
 
 ---
 
-## 4. (Optional) IPCC Projection and VLM Data
+## 4. (Optional) IPCC Projection Data
 
-Without these files the backend uses embedded global-mean SLR values from IPCC AR6 Table 9.9.
+Without this file the backend uses embedded global-mean SLR values from IPCC AR6 Table 9.9.
 Regional data produces more accurate, location-specific projections.
 
-Download scripts:
+Download script:
 
 ```bash
 cd Backend
 python download_ipcc_ar6.py   # writes Backend/data/ipcc_ar6_slr.json
-python download_vlm.py        # writes Backend/data/ice6g_vlm.json and midas_vlm.json
 ```
 
 ---
@@ -147,7 +146,6 @@ naming format above.
 | Script | Output | What it downloads |
 |--------|--------|-------------------|
 | `Backend/download_ipcc_ar6.py` | `Backend/data/ipcc_ar6_slr.json` | IPCC AR6 regional SLR (Garner et al., 2022, Zenodo) |
-| `Backend/download_vlm.py` | `Backend/data/ice6g_vlm.json`, `midas_vlm.json` | ICE-6G_C GIA + MIDAS GPS VLM |
 | `Backend/download_worldpop.py` | `Backend/wp_2020/*.tif` | WorldPop 2020 country rasters |
 
 ---

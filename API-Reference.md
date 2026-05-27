@@ -192,10 +192,6 @@ frontend to populate the "Effective SLR" box in the sidebar.
 ```json
 {
   "slr_meters": 0.563,
-  "ipcc_slr_meters": 0.520,
-  "vlm_offset_meters": 0.043,
-  "vlm_rate_mm_yr": 2.15,
-  "vlm_source": "gps_midas",
   "projection_source": "regional",
   "scenario": "ssp245",
   "year": 2100,
@@ -207,11 +203,7 @@ frontend to populate the "Effective SLR" box in the sidebar.
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `slr_meters` | float | Combined SLR (IPCC + VLM) |
-| `ipcc_slr_meters` | float | IPCC AR6 projection only |
-| `vlm_offset_meters` | float | VLM correction (positive = subsidence = more flooding) |
-| `vlm_rate_mm_yr` | float | VLM rate in mm/year at this location |
-| `vlm_source` | string | `"gps_midas"`, `"gia_ice6g"`, or `"none"` |
+| `slr_meters` | float | IPCC AR6 relative SLR (includes the AR6 VLM/GIA term) |
 | `projection_source` | string | `"regional"` or `"global_mean"` |
 
 **Error responses**
@@ -246,8 +238,8 @@ Useful for verifying which geographic regions have elevation data available.
 
 ## GET `/api/projection_info`
 
-Return available scenario metadata. Optionally include the full projection curve and VLM
-info for a specific location.
+Return available scenario metadata. Optionally include the full projection curve for a
+specific location.
 
 **Query parameters (optional)**
 
@@ -264,8 +256,7 @@ info for a specific location.
   "percentiles": [5, 50, 95],
   "years": [2030, 2040, 2050, 2060, 2070, 2080, 2090, 2100, 2110, 2120, 2130, 2140, 2150],
   "projection_loaded": true,
-  "projection_at": { ... },
-  "vlm": { ... }
+  "projection_at": { ... }
 }
 ```
 

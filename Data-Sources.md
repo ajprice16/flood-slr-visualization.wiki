@@ -7,22 +7,20 @@ This page documents every dataset the tool uses, how it is processed, and — ju
 
 ## Methodology in plain language
 
-For each tile the user looks at, the backend performs the same five-step computation:
+For each tile the user looks at, the backend performs the same four-step computation:
 
 1. **Find the right sea level for *this* place.** Look up the nearest IPCC AR6 regional
    sea-level station to the tile's center and read the projection curve for the chosen
    scenario, year, and percentile. If the regional dataset is absent, fall back to an
-   embedded IPCC AR6 *global mean* table from Table 9.9.
-2. **Adjust for how the land is moving.** Add a vertical land motion (VLM) offset using the
-   nearest MIDAS GPS station within 0.5°; if there is none, use the ICE-6G_C glacial
-   isostatic adjustment grid; otherwise zero. The offset is `−rate_mm_yr ÷ 1000 × (year − 2005)`.
-   Subsidence (negative GPS rate) makes effective SLR larger.
-3. **Read the elevation.** Pull the intersecting region from DiluviumDEM with a windowed
+   embedded IPCC AR6 *global mean* table from Table 9.9. These are *relative* sea-level
+   projections, so vertical land motion (GIA, subsidence, uplift) is already included in
+   the regional values.
+2. **Read the elevation.** Pull the intersecting region from DiluviumDEM with a windowed
    `rasterio` read, reproject it into the 256×256 Web Mercator tile grid.
-4. **Apply the threshold and connectivity filter.** Mark every pixel whose elevation is below
-   the effective SLR as flooded; then (by default) keep only pixels connected to the tile
+3. **Apply the threshold and connectivity filter.** Mark every pixel whose elevation is below
+   the sea level as flooded; then (by default) keep only pixels connected to the tile
    edge, so isolated inland depressions are not colored blue.
-5. **Render and cache.** Encode the flood mask as a translucent blue PNG and serve it.
+4. **Render and cache.** Encode the flood mask as a translucent blue PNG and serve it.
 
 For population exposure, the same flood mask is intersected with WorldPop 2020 ~1 km
 population pixels and summed.
@@ -40,8 +38,8 @@ engineering decisions, evacuation planning, or insurance underwriting.
 The tool **does** account for:
 
 - Regional variation in sea level rise from the IPCC AR6 dataset (gravitational fingerprints
-  of ice melt, ocean dynamics, atmospheric pressure)
-- Vertical land motion from GPS observations and the ICE-6G_C GIA model
+  of ice melt, ocean dynamics, atmospheric pressure, and vertical land motion / GIA — the AR6
+  regional product is *relative* sea level)
 - High-resolution coastal elevation from DiluviumDEM (which already corrects much of the
   SRTM-era overestimation in low-lying coastal zones)
 - Connectivity: removing isolated inland depressions that would otherwise be colored as
@@ -53,7 +51,9 @@ The tool **does not** account for:
 - Levees, sea walls, pumps, breakwaters, or other coastal defenses
 - Drainage, runoff, river-flood interaction, or pluvial flooding
 - Soil saturation, groundwater rise, or salinization
-- Time-varying subsidence not captured in the linear MIDAS/ICE-6G_C trend
+- Time-varying or localized subsidence beyond what the AR6 regional VLM term captures
+  (AR6 models VLM as a linear background trend, so rapid human-induced subsidence in
+  individual delta cities may be understated)
 - Ice-sheet dynamics beyond what the IPCC AR6 percentiles already capture
 - Population change between 2020 (WorldPop snapshot) and the projection year — population
   numbers are *today's people on tomorrow's water*
@@ -150,44 +150,12 @@ for geographic variability (e.g. gravitational fingerprints of ice melt).
 
 ---
 
-## Vertical Land Motion — ICE-6G_C (GIA)
+## Vertical Land Motion
 
-| Attribute | Value |
-|-----------|-------|
-| **Source** | ICE-6G_C glacial isostatic adjustment model |
-| **Coverage** | Global grid |
-| **Local path** | `Backend/data/ice6g_vlm.json` |
-| **Download script** | `Backend/download_vlm.py` |
-
-Glacial Isostatic Adjustment (GIA) is the ongoing deformation of Earth's crust in response to
-the redistribution of ice and water loads since the Last Glacial Maximum. Areas previously
-under ice sheets (e.g. Scandinavia, Canada) are rising (reducing effective SLR); areas that
-bore the ice's peripheral bulge (e.g. US East Coast) are sinking.
-
----
-
-## Vertical Land Motion — MIDAS/NGL GPS
-
-| Attribute | Value |
-|-----------|-------|
-| **Source** | MIDAS (Nevada Geodetic Laboratory, UNR) |
-| **Data URL** | https://geodesy.unr.edu/velocities/midas.IGS14.txt |
-| **Coverage** | Global GPS/GNSS stations |
-| **Local path** | `Backend/data/midas_vlm.json` |
-| **Download script** | `Backend/download_vlm.py` |
-
-MIDAS provides GPS-observed total VLM velocities (in mm/yr) at tide-gauge and GNSS stations
-worldwide. These include all sources of vertical motion: GIA, tectonics, sediment compaction,
-and groundwater extraction. When a MIDAS station is within 0.5° of the query point, it takes
-precedence over the ICE-6G_C model.
-
-**How VLM is combined:**
-```
-effective_slr = ipcc_base_slr + vlm_offset
-vlm_offset    = −vlm_rate_mm_yr / 1000 × (year − 2005)
-```
-
-Negative `vlm_rate_mm_yr` = land sinking (subsidence) = more flooding than the IPCC base value.
+Vertical land motion (GIA, subsidence, and uplift) is **not a separate dataset** in this tool.
+The IPCC AR6 regional product is *relative* sea level, which already incorporates a vertical
+land motion / GIA background term. The tool therefore uses the AR6 regional values directly and
+does not add any additional VLM correction.
 
 ---
 
@@ -220,8 +188,6 @@ License: BSD 3-Clause
 | DiluviumDEM | Dusseau et al. | See project |
 | WorldPop 2020 | WorldPop.org | CC BY 4.0 |
 | IPCC AR6 Regional SLR | Garner et al., 2022 (Zenodo) | CC BY 4.0 |
-| ICE-6G_C GIA | Peltier et al. | Academic use |
-| MIDAS VLM | NGL, Univ. of Nevada | Public domain |
 | Satellite imagery | Esri / Maxar | Esri tile service terms |
 | Place labels | Esri / HERE | Esri tile service terms |
 | Mapping library | MapLibre GL JS | BSD 3-Clause |

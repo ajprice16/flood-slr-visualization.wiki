@@ -129,10 +129,8 @@ in the test environment.
 Backend/
 ├── main.py           # FastAPI app — all endpoints, tile rendering, spatial index
 ├── projection.py     # IPCC AR6 projection loader and resolver
-├── vlm.py            # VLM loader (ICE-6G_C + MIDAS) and resolver
 ├── water_mask.py     # Optional water mask raster provider
 ├── download_ipcc_ar6.py  # Data downloader
-├── download_vlm.py       # Data downloader
 ├── download_worldpop.py  # Data downloader
 ├── Requirements.txt
 ├── pytest.ini

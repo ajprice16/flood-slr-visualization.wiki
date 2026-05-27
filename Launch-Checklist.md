@@ -55,8 +55,6 @@ curl -I "https://YOUR_DOMAIN/api/health"
   - `Backend/data`
 - Confirm these files exist:
   - `ipcc_ar6_slr.json`
-  - `ice6g_vlm.json`
-  - `midas_vlm.json`
 - Verify attribution links render in the map footer
 - Confirm disclaimer copy reflects intended scientific limitations
 

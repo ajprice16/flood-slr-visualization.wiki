@@ -35,7 +35,7 @@ Browser
   │  Local filesystem           │
   │  Backend/dem/       DEM GeoTIFFs (read-only)
   │  Backend/wp_2020/   WorldPop GeoTIFFs (read-only)
-  │  Backend/data/      IPCC + VLM JSON (read-only)
+  │  Backend/data/      IPCC AR6 JSON (read-only)
   │  Backend/tile_cache/.sessions  (session tracking)
   └─────────────────────────────┘
        │
@@ -106,8 +106,6 @@ reloads automatically.
 4. `projection.load_projections(path)` — reads IPCC AR6 JSON; falls back to embedded global-
    mean table if the file is absent.
 
-5. `vlm.load_vlm(gia_path, gps_path)` — reads ICE-6G_C + MIDAS JSON; falls back to 0 mm/yr.
-
 ---
 
 ## Tile Request Data Flow
@@ -117,13 +115,11 @@ GET /api/tiles/{z}/{x}/{y}?scenario=ssp245&year=2100&pct=50
                             &connectivity=boundary&water_mask=none
 
 1. Validate z/x/y range
-2. Resolve effective SLR
+2. Resolve SLR
    a. mercantile.bounds(x,y,z) → tile center lat/lon
    b. projection.resolve_slr(lat, lon, scenario, year, pct)
       → nearest-neighbor lookup into IPCC AR6 KD-tree, or global-mean fallback
-   c. vlm.resolve_vlm_offset(lat, lon, year)
-      → GPS station lookup (MIDAS), else GIA grid, else 0
-   d. slr_meters = base_slr + vlm_offset
+      → returns relative SLR (AR6 VLM/GIA term already included)
 
 3. find_tiles_in_bbox(west, south, east, north)
    → walk TILE_GRID cells the tile bbox overlaps → O(k) candidate tiles
@@ -204,20 +200,12 @@ a handful of candidate DEM tiles regardless of how many total tiles are loaded.
 
 ---
 
-## VLM Resolution
+## Vertical Land Motion
 
-```
-vlm.resolve_vlm_offset(lat, lon, year)
-
-1. GPS stations (MIDAS): find nearest within 0.5° radius
-   → interpolate mm/yr rate × (year − 2005) → meters
-2. GIA grid (ICE-6G_C): nearest-neighbor lookup
-   → interpolate mm/yr rate × (year − 2005) → meters
-3. Fallback: 0 meters
-```
-
-Positive offset = land sinking relative to sea = more flooding than the IPCC base projection.
-Negative offset = land rising = less flooding (e.g. post-glacial rebound in Scandinavia).
+There is no separate VLM resolution step. The IPCC AR6 regional product is *relative* sea level
+and already includes a vertical land motion / GIA background term, so `projection.resolve_slr`
+returns a value that reflects local land motion (subsidence, uplift, post-glacial rebound)
+without an additional correction.
 
 ---
 

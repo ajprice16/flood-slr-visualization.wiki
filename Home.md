@@ -20,9 +20,8 @@ inspectable:
 
 - The **sea level projections** come from the IPCC AR6 WG1 Regional Sea-Level dataset
   (Garner et al., 2022). The map looks up the *nearest IPCC station* to the tile center,
-  not a single global average.
-- **Vertical land motion** (subsidence and post-glacial rebound) is applied per location using
-  MIDAS GPS velocities and the ICE-6G_C glacial isostatic adjustment model.
+  not a single global average. These are *relative* sea-level projections, so vertical land
+  motion (subsidence, uplift, post-glacial rebound) is already built into the regional values.
 - **Elevations** come from DiluviumDEM, a coastal-optimized DEM that corrects known overestimates
   of SRTM in low-lying coastal areas.
 - **Population exposure** is computed from WorldPop 2020 ~1 km gridded population.
@@ -66,18 +65,15 @@ Four IPCC AR6 Shared Socioeconomic Pathway (SSP) scenarios, projection years fro
 resolves the effective sea level for the tile center using the regional IPCC AR6 dataset
 when present, falling back to an embedded global-mean table from IPCC AR6 Table 9.9.
 
-![Sidebar with Effective SLR breakdown](images/sidebar-effective-slr.png)
+![Sidebar with sea level rise breakdown](images/sidebar-effective-slr.png)
 
-### Vertical land motion correction
+### Vertical land motion
 
 Many coastal cities are *moving* relative to mean sea level. Tokyo Bay, the Bengal delta, and
-Jakarta are sinking; northern Scandinavia is rising. The tool corrects for this per location:
-
-- **MIDAS / NGL GPS velocities** — observed total VLM at GNSS stations worldwide
-- **ICE-6G_C GIA model** — used where there is no nearby GPS station
-
-A GPS station within 0.5° of the query point takes precedence over the GIA model. The
-correction is applied as a meters-per-year rate multiplied by `(year − 2005)`.
+Jakarta are sinking; northern Scandinavia is rising. The tool does not model this separately —
+the IPCC AR6 regional dataset reports *relative* sea level, which already incorporates a
+vertical land motion / GIA background term, so the per-location projection reflects land motion
+without a separate correction step.
 
 ### Population impact estimates
 
@@ -143,7 +139,7 @@ the [Data Sources](Data-Sources) page for the full methodology and caveats.
 ## Repository layout
 
 ```
-Backend/   FastAPI service — tile rendering, analysis, projection & VLM lookups
+Backend/   FastAPI service — tile rendering, analysis, projection lookups
 Frontend/  React SPA — map UI, sidebar controls, story mode, landing page
 Gateway/   Nginx reverse proxy configuration
 deploy/    Production scripts, Caddyfile, environment templates

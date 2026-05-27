@@ -94,19 +94,6 @@ WorldPop raster.
 
 ---
 
-## VLM shows "none" source — no VLM correction
-
-This means neither `ice6g_vlm.json` nor `midas_vlm.json` was found in `Backend/data/`. The
-backend falls back to 0 mm/yr VLM, so only the IPCC base projection is used.
-
-```bash
-ls Backend/data/
-python Backend/download_vlm.py   # download VLM data
-docker compose restart backend
-```
-
----
-
 ## SLR uses "global_mean" instead of "regional" projection
 
 `Backend/data/ipcc_ar6_slr.json` is missing. Regional projections give location-specific

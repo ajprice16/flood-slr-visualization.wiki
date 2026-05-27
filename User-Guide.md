@@ -101,11 +101,9 @@ median models.
 
 This box appears once the backend resolves the sea level rise for the current map center. It shows:
 
-- **Effective SLR** — the value used to render flood tiles (IPCC + VLM).
-- **IPCC projection** — the raw regional or global-mean projection.
-- **VLM correction** — vertical land motion offset in meters (positive = subsidence = more flooding).
-- **Source** — whether regional data or global-mean fallback was used, and the VLM source
-  (GPS MIDAS, GIA model, or none).
+- **Sea level rise** — the value used to render flood tiles, from the IPCC AR6 relative
+  sea-level projection (which already includes vertical land motion / GIA).
+- **Source** — whether regional data or the global-mean fallback was used.
 
 ---
 
@@ -214,4 +212,4 @@ Click **Exit Story** to return to the interactive map with your previous sidebar
 ## Attribution
 
 The bottom-left of the map lists all data source attributions with links:
-Esri, DiluviumDEM, IPCC AR6 WG1, WorldPop, MapLibre GL JS, and MIDAS.
+Esri, DiluviumDEM, IPCC AR6 WG1, WorldPop, and MapLibre GL JS.

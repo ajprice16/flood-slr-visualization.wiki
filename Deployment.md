@@ -83,7 +83,7 @@ If you are using different public hostnames, update both:
 
 ## 3. Transfer Data
 
-Copy your DEM, WorldPop, and optional projection/VLM data to the server:
+Copy your DEM, WorldPop, and optional projection data to the server:
 
 ```bash
 # From your local machine:
