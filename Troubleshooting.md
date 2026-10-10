@@ -30,13 +30,15 @@ not covered by your DEM tiles, no flood overlay will appear.
 
 **Check 3 — Resolved SLR**
 
-Open the sidebar. If the **Effective SLR** box shows `0.00m` or does not appear, the backend
+Look at the readout card below the control panel. If **Sea level rise · at center** shows
+`0.00 m` or the card does not appear, the backend
 may be returning 0. Try a higher scenario (SSP5-8.5) and later year (2150) to confirm the
 mechanism works before troubleshooting data issues.
 
 **Check 4 — Connectivity mode**
 
-Switch Connectivity to **None** temporarily. If flood pixels appear with "None" but not with
+Open **Advanced — flood spread & water mask** and switch **Flood Spread Mode** to **None**
+temporarily. If flood pixels appear with "None" but not with
 "Boundary", the flooded pixels are inland depressions not connected to the tile edge. This is
 expected behavior for "Boundary" mode — try **3×3 Mosaic** for a middle ground.
 
@@ -123,7 +125,7 @@ docker compose restart backend
 
 ---
 
-## Frontend shows "Error: ..." in the sidebar
+## Frontend shows "Error: ..." in the control panel
 
 Expand the browser DevTools console for the full error. Common causes:
 

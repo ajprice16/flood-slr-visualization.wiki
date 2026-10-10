@@ -65,7 +65,7 @@ Four IPCC AR6 Shared Socioeconomic Pathway (SSP) scenarios, projection years fro
 resolves the effective sea level for the tile center using the regional IPCC AR6 dataset
 when present, falling back to an embedded global-mean table from IPCC AR6 Table 9.9.
 
-![Sidebar with sea level rise breakdown](images/sidebar-effective-slr.png)
+![Control panel with sea level rise readout](images/sidebar-effective-slr.png)
 
 ### Vertical land motion
 
@@ -84,8 +84,8 @@ population in the inundated area.
 ### Story Mode
 
 Five curated city narratives — Miami, New Orleans, Tokyo, Tabasco (Mexico), and Bangladesh —
-each pre-loaded with a recommended scenario and zoom level. The sidebar collapses and a
-story panel slides in from the left.
+each pre-loaded with a recommended scenario and zoom level. The control panel is hidden and
+a story panel appears on the left.
 
 ![Story Mode on Miami](images/story-mode-miami.png)
 

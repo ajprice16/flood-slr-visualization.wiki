@@ -175,7 +175,7 @@ counts, and estimated population affected.
 ## GET `/api/resolve_slr`
 
 Resolve the effective sea level rise for a specific location and scenario. Used by the
-frontend to populate the "Effective SLR" box in the sidebar.
+frontend to populate the "Sea level rise · at center" readout below the control panel.
 
 **Query parameters**
 

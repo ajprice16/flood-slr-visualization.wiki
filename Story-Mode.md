@@ -11,7 +11,7 @@ Click **Start Story** in the top-right corner of the interactive map.
 
 ![Start Story button](images/story-start-button.png)
 
-The sidebar disappears and the story panel slides in from the left. The map flies to the first
+The control panel is hidden and the story panel appears on the left. The map flies to the first
 city (Miami) using a 2-second animated transition.
 
 ![Story Mode on Miami](images/story-mode-miami.png)
@@ -30,8 +30,8 @@ city (Miami) using a 2-second animated transition.
 | **✕ Close / Exit Story** button | Return to the interactive map |
 
 Progress through all five cities in order, or click **Exit Story** at any time to return to
-the interactive map. Your sidebar settings (scenario, year, percentile) are restored when you
-exit.
+the interactive map. The scenario, year, and percentile of the last story you viewed stay
+selected after you exit.
 
 ---
 
@@ -161,5 +161,5 @@ city.
 ## Map Interaction During Story Mode
 
 The map remains fully interactive during story mode — you can pan, zoom, and observe the
-flood overlay at full resolution. However, the sidebar controls are hidden; to change the
+flood overlay at full resolution. However, the control panel is hidden; to change the
 scenario or year, exit story mode first.
