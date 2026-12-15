@@ -122,7 +122,7 @@ GET /api/tiles/{z}/{x}/{y}?scenario=ssp245&year=2100&pct=50
       nearest AR6 locations, or the global-mean fallback)
       + land_motion.water_level_term unless vlm=false
    c. level = ("scenario", scenario, year, pct, projection data version,
-               "off" or the GIA grid version)
+               "off" or the land-motion data version)
 
 3. find_tiles_in_bbox(west, south, east, north)
    → walk TILE_GRID cells the tile bbox overlaps → O(k) candidate tiles
@@ -210,17 +210,21 @@ change **without** vertical land motion; `projection.get_product_info()` reports
 `includes_vlm` from the JSON's `source` block.
 
 `land_motion.py` adds land motion. It loads `data/gia_caron2018.json` (written by
-`download_gia.py`; optional) and interpolates the GIA rates bilinearly at each node of the
-water-level lattice:
+`download_gia.py`) and, if present, `data/vlm_gnss.json` (station residuals against GIA, written
+by `download_gnss.py`; both optional). At each node of the water-level lattice it interpolates the
+GIA rates bilinearly and adds the kernel-weighted GNSS residual (a KD-tree query of the 64 nearest
+stations within 3 kernel lengths):
 
 ```python
-term_m = (ssh_rate * (year - 2005) - vlm_rate * (year - 2013)) / 1000
+residual = sum(w * r) / (sum(w) + 1 / prior**2)       # w = exp(-(d/L)**2) / (sigma**2 + floor**2)
+vlm      = gia_vlm + residual
+term_m   = (ssh_rate * (year - 2005) - vlm * (year - 2013)) / 1000
 ```
 
 The term is added before the lattice is upsampled, so it varies smoothly across a tile like the
 AR6 surface does. `vlm=false` on `/tiles`, `/analyze_region` and `/resolve_slr` leaves it out.
-The level tuple's last element is `"off"` or the GIA grid's content hash, so tile caches change
-when the grid does. See [Data Sources](Data-Sources#vertical-land-motion).
+The level tuple's last element is `"off"` or `land_motion.version()` (a hash of the GIA values,
+plus `-g` and the GNSS file's hash), so tile caches change when either changes. See [Data Sources](Data-Sources#vertical-land-motion).
 
 ---
 

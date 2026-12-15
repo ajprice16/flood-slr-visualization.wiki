@@ -173,7 +173,10 @@ water level(t) = AR6 novlm(t)
 The DEM already records the land surface as it was around 2013 (DiluviumDEM corrects Copernicus
 COP30, whose data were collected 2011–2015), so only land motion after that year is added.
 
-**Current source: GIA only.** Rates come from the Caron et al. (2018) GIA model ensemble
+Land motion has two layers: a GIA model everywhere, and measured GNSS station rates on top of it
+where stations are close.
+
+**GIA model.** Rates come from the Caron et al. (2018) GIA model ensemble
 (1° grid, mean and standard deviation of vertical land motion and geoid rate), downloaded from
 JPL VESL by `download_gia.py`, which pins the file by checksum. The GIA sea-surface rate is the
 geoid rate plus a uniform −0.072 mm/yr. That constant makes the ocean-mean GIA relative
@@ -181,21 +184,59 @@ sea-level change zero, because GIA adds no water. It is computed over AR6's own 
 points by `scripts/derive_gia_ocean_constant.py`.
 
 GIA captures post-glacial rebound and the sinking of the old ice-sheet margins: Hudson Bay,
-Scandinavia, and the US mid-Atlantic and Gulf coasts. It does not capture subsidence from
-groundwater or oil and gas extraction, sediment compaction, tectonics, or the fast uplift in
-southeast Alaska from ice lost since the Little Ice Age. Compared with AR6's tide-gauge-based
-land-motion rate at its 1,030 tide gauges, the GIA rate (sea surface minus land motion) differs
-by a median of 0.5 mm/yr. It agrees closely in Scandinavia (104 gauges, median −3.2 vs −3.1 mm/yr)
-and on the US mid-Atlantic coast (+1.8 vs +2.1 mm/yr). It falls well short on the US Gulf coast
-(+0.9 vs +2.4 mm/yr; Grand Isle +1.2 vs +7.2) and in southeast Alaska (−0.7 vs −6.9 mm/yr).
+Scandinavia, and the US mid-Atlantic and Gulf coasts. On its own it misses subsidence from
+groundwater or oil and gas extraction, sediment compaction, tectonics, and the fast uplift in
+southeast Alaska from ice lost since the Little Ice Age.
 
-For SSP2-4.5 in 2100 (median), adding GIA changes the water level by +5 cm in Miami,
-−45 cm in Stockholm, −57 cm at Churchill on Hudson Bay, and −2 cm in Tokyo and coastal Bangladesh.
-The Bangladesh value runs the wrong way: the delta is sinking from sediment compaction, which GIA
-does not include.
+**GNSS stations.** `download_gnss.py` snapshots the Nevada Geodetic Laboratory's MIDAS
+velocities in the IGS20 frame (Blewitt et al. 2016, 2018; about 22,000 stations, updated weekly
+by NGL; we refresh the snapshot quarterly) and keeps a station when:
 
-**Planned (Phase 2b):** local land motion from GNSS velocities (NGL MIDAS) and InSAR where
-available, replacing the GIA land-motion rate where measurements exist.
+- it has at least 3 years of data, an up-rate uncertainty of at most 2 mm/yr and at most 20%
+  outliers;
+- it is not in an earthquake zone: within a quarter of NGL's coseismic threshold distance,
+  10^(0.5M − 0.79) km, of a magnitude 7.5+ earthquake (USGS catalogue, since 1985), unless its
+  record starts more than 20 years after the quake. Post-quake motion is not a rate to project
+  forward, so those places use the GIA model;
+- its rate agrees with its neighbours' (within 50 km) weighted median to within 2 mm/yr or 3σ.
+
+About 14,400 stations pass. For each one the app stores the *residual*, its measured up-rate
+minus the GIA land-motion rate. At any point the residuals are averaged with a Gaussian weight
+(45 km length scale, each station weighted by 1/σ²) together with a zero-mean prior of
+±1.5 mm/yr, and added to the GIA rate. Near stations the map follows them; beyond about 100 km it
+is the GIA model. The GIA sea-surface term is kept everywhere: GNSS measures the land, not the
+sea surface. The uncertainty shrinks near stations and grows to the GIA spread plus the prior far
+from them.
+
+**How it compares.** Against AR6's tide-gauge-based land-motion rate at its 1,030 tide gauges
+(RSL rate = sea surface − land motion, mm/yr):
+
+| Gauges | GIA only | GNSS + GIA |
+|---|---|---|
+| where AR6's rate is over 2 mm/yr (212) | 1.76 | 1.03 |
+| where AR6's rate is over 4 mm/yr (85) | 4.00 | 1.77 |
+| all (1,030) | 0.53 | 0.58 |
+
+Where land motion matters, GNSS halves the error: Juneau −15.6 vs AR6 −14.9 (GIA −0.7), Galveston
++3.3 vs +5.0 (GIA +0.9), Venice +1.0 vs +0.9 (GIA +0.1). Where it barely matters, the two differ
+by a few tenths of a mm/yr, with GNSS a median 0.1 mm/yr higher. AR6's rate averages decades of
+tide-gauge record, so it is a guide rather than ground truth: Bangkok's +11.7 mm/yr reflects past
+pumping that has since slowed.
+
+**Known gaps** (the map shows a note for each):
+
+- *Earthquake zones* fall back to GIA. That includes Japan, Chile, Indonesia and, because of the
+  2004 Sumatra earthquake, Bangkok, so their subsidence is not shown.
+- *Rates are extended in a straight line* to 2150, as AR6 does. Where land motion adds more than
+  0.5 m the map says so.
+- *Near melting ice* (SE Alaska, Greenland, Iceland, Svalbard, Patagonia, Antarctica), part of
+  today's uplift is the land's elastic response to ice melting now, which AR6's ice terms already
+  include. GNSS is kept and flagged.
+- *Between stations*, sinking on soft ground (deltas, reclaimed land) can be missed; stations are
+  often on stable ground. Radar (InSAR) layers are planned.
+
+For SSP2-4.5 in 2100 (median), land motion changes the water level by +4.6 cm in Miami, +42 cm on
+the Bangladesh coast (stations sink 4.7 mm/yr), and −1.36 m at Juneau.
 
 ---
 

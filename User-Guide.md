@@ -169,9 +169,12 @@ The readout card sits below the control panel once the backend has answered.
 ![Sea level rise readout](images/sidebar-effective-slr-detail.png)
 
 - **Sea level rise** — the water level (meters) at the map center: the IPCC AR6 projection,
-  plus GIA land motion when the **Land Motion** switch is on.
+  plus land motion when the **Land Motion** switch is on.
 - **Source line** — whether the *regional* dataset or the *global mean* fallback was used, the
-  selected percentile, and "incl. GIA land motion" or "excl. land motion".
+  selected percentile, and "incl. land motion (GNSS + GIA)", "incl. land motion (GIA)" or
+  "excl. land motion". Under the switch, a note says which source applies at the map center, plus
+  any caveat: land motion over 0.5 m, uplift near melting ice, or an earthquake zone where GNSS
+  stations were left out.
 
 ### Region Stats
 

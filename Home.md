@@ -20,8 +20,9 @@ inspectable:
 
 - The **sea level projections** come from the IPCC AR6 WG1 Regional Sea-Level dataset
   (Garner et al., 2022). The map looks up the *nearest IPCC station* to the tile center,
-  not a single global average. The app uses AR6's no-VLM variant and adds post-glacial land
-  motion (GIA) on top, which you can switch off. Local subsidence is not included yet.
+  not a single global average. The app uses AR6's no-VLM variant and adds land motion on top,
+  which you can switch off: measured by GNSS stations where they are close, and from a
+  post-glacial (GIA) model elsewhere.
 - **Elevations** come from DiluviumDEM, a coastal-optimized DEM that corrects known overestimates
   of SRTM in low-lying coastal areas.
 - **Population exposure** is computed from WorldPop 2020 ~1 km gridded population.
@@ -70,11 +71,12 @@ when present, falling back to an embedded global-mean table from IPCC AR6 Table 
 ### Vertical land motion
 
 Many coastal cities are *moving* relative to mean sea level. Tokyo Bay, the Bengal delta, and
-Jakarta are sinking; northern Scandinavia is rising. By default the map includes glacial
-isostatic adjustment: land still rebounding, or sinking, since the last ice age. Use the
-**Land Motion** switch to compare. Faster local subsidence (groundwater pumping, sediment
-compaction) is not included yet, so those places will flood sooner than shown. A GNSS and InSAR
-layer is planned; see [Data Sources](Data-Sources#vertical-land-motion).
+Jakarta are sinking; northern Scandinavia is rising. By default the map includes this land
+motion: rates measured by GNSS stations where there are any nearby, and glacial isostatic
+adjustment (land still rebounding, or sinking, since the last ice age) elsewhere. Use the
+**Land Motion** switch to compare. Earthquake zones (Japan, Indonesia, Bangkok) use the GIA model
+only, and sinking between stations can be missed, so some places will flood sooner than shown.
+Radar (InSAR) layers are planned; see [Data Sources](Data-Sources#vertical-land-motion).
 
 ### Population impact estimates
 
