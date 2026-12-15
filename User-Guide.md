@@ -168,10 +168,10 @@ The readout card sits below the control panel once the backend has answered.
 
 ![Sea level rise readout](images/sidebar-effective-slr-detail.png)
 
-- **Sea level rise** — the value (meters) used to render flood tiles at the map center, from
-  the IPCC AR6 projection without vertical land motion.
+- **Sea level rise** — the water level (meters) at the map center: the IPCC AR6 projection,
+  plus GIA land motion when the **Land Motion** switch is on.
 - **Source line** — whether the *regional* dataset or the *global mean* fallback was used, the
-  selected percentile, and "excl. land motion" when the loaded data says it has none.
+  selected percentile, and "incl. GIA land motion" or "excl. land motion".
 
 ### Region Stats
 

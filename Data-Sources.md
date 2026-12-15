@@ -13,7 +13,8 @@ For each tile the user looks at, the backend performs the same four-step computa
    sea-level station to the tile's center and read the projection curve for the chosen
    scenario, year, and percentile. If the regional dataset is absent, fall back to an
    embedded IPCC AR6 *global mean* table from Table 9.9. The regional values are AR6's
-   *novlm* variant, which leaves out vertical land motion (GIA, subsidence, uplift); see
+   *novlm* variant, which leaves out vertical land motion. Unless it is switched off, the app
+   adds glacial isostatic adjustment (GIA) land motion on top; see
    [Vertical Land Motion](#vertical-land-motion).
 2. **Read the elevation.** Pull the intersecting region from DiluviumDEM with a windowed
    `rasterio` read, reproject it into the 256×256 Web Mercator tile grid.
@@ -50,10 +51,10 @@ The tool **does not** account for:
 - Levees, sea walls, pumps, breakwaters, or other coastal defenses
 - Drainage, runoff, river-flood interaction, or pluvial flooding
 - Soil saturation, groundwater rise, or salinization
-- Vertical land motion of any kind (GIA, subsidence, tectonic uplift). The app uses AR6's
-  no-VLM projections and a land-motion layer is planned, so for now the map understates future
-  flooding where the land is sinking (New Orleans, Jakarta, Bangkok) and overstates it where
-  the land is rising (Alaska's panhandle, northern Scandinavia, Hudson Bay)
+- Vertical land motion other than GIA: subsidence from groundwater or oil and gas pumping and
+  sediment compaction, tectonic motion, and present-day ice-loss rebound (southeast Alaska). The
+  map includes GIA only, so it still understates flooding where land is sinking fast (New Orleans,
+  Jakarta, Bangkok) and overstates it in southeast Alaska
 - Ice-sheet dynamics beyond what the IPCC AR6 percentiles already capture
 - Population change between 2020 (WorldPop snapshot) and the projection year — population
   numbers are *today's people on tomorrow's water*
@@ -153,23 +154,48 @@ for geographic variability (e.g. gravitational fingerprints of ice melt).
 
 ## Vertical Land Motion
 
-**Vertical land motion (GIA, subsidence, uplift) is not currently included.** The app uses the
-AR6 *novlm* variant of the regional projections (`ar6-regional_novlm-confidence.zip`), which
-leaves out AR6's background land-motion term. That term combined long-term vertical land motion,
-GIA included, with the GIA-driven trend in sea-surface height, estimated from tide-gauge records
-and projected forward as a constant rate.
-
-Leaving it out matters in places. For SSP2-4.5 in 2100 (median), AR6's land-motion term is
-−1.85 m at Skagway and −1.41 m at Juneau (rapid uplift), −0.48 m at Stockholm, and +0.69 m at
-Grand Isle, Louisiana (subsidence). None of that is in the map today.
-
+The app uses the AR6 *novlm* variant of the regional projections
+(`ar6-regional_novlm-confidence.zip`), which leaves out AR6's background land-motion term. That
+term combined long-term vertical land motion, GIA included, with the GIA-driven trend in
+sea-surface height, estimated from tide-gauge records and projected forward as a constant rate.
 `download_ipcc_ar6.py` pins the novlm zip by checksum and writes a `source` block into the JSON
-(product, md5, `includes_vlm: false`); `/api/projection_info` and `/api/resolve_slr` report it.
+(product, md5, `includes_vlm: false`).
 
-**Planned:** a separate per-pixel land-motion layer, where water level = AR6 novlm + GIA
-sea-surface rate × (t − 2005) − land-motion rate × (t − DEM epoch). Land motion would come from
-InSAR where available (EGMS in Europe), NGL GNSS (MIDAS velocities) elsewhere, and a GIA model as
-the fallback, with a toggle in the interface.
+Land motion is added back as a separate layer, on by default with a **Land Motion** switch in the
+sidebar. At every point of the water-level lattice:
+
+```
+water level(t) = AR6 novlm(t)
+               + GIA sea-surface rate × (t − 2005)    # 2005 = centre of AR6's 1995–2014 baseline
+               − vertical land motion × (t − 2013)     # 2013 = DEM epoch; uplift is positive
+```
+
+The DEM already records the land surface as it was around 2013 (DiluviumDEM corrects Copernicus
+COP30, whose data were collected 2011–2015), so only land motion after that year is added.
+
+**Current source: GIA only.** Rates come from the Caron et al. (2018) GIA model ensemble
+(1° grid, mean and standard deviation of vertical land motion and geoid rate), downloaded from
+JPL VESL by `download_gia.py`, which pins the file by checksum. The GIA sea-surface rate is the
+geoid rate plus a uniform −0.072 mm/yr. That constant makes the ocean-mean GIA relative
+sea-level change zero, because GIA adds no water. It is computed over AR6's own ocean grid
+points by `scripts/derive_gia_ocean_constant.py`.
+
+GIA captures post-glacial rebound and the sinking of the old ice-sheet margins: Hudson Bay,
+Scandinavia, and the US mid-Atlantic and Gulf coasts. It does not capture subsidence from
+groundwater or oil and gas extraction, sediment compaction, tectonics, or the fast uplift in
+southeast Alaska from ice lost since the Little Ice Age. Compared with AR6's tide-gauge-based
+land-motion rate at its 1,030 tide gauges, the GIA rate (sea surface minus land motion) differs
+by a median of 0.5 mm/yr. It agrees closely in Scandinavia (104 gauges, median −3.2 vs −3.1 mm/yr)
+and on the US mid-Atlantic coast (+1.8 vs +2.1 mm/yr). It falls well short on the US Gulf coast
+(+0.9 vs +2.4 mm/yr; Grand Isle +1.2 vs +7.2) and in southeast Alaska (−0.7 vs −6.9 mm/yr).
+
+For SSP2-4.5 in 2100 (median), adding GIA changes the water level by +5 cm in Miami,
+−45 cm in Stockholm, −57 cm at Churchill on Hudson Bay, and −2 cm in Tokyo and coastal Bangladesh.
+The Bangladesh value runs the wrong way: the delta is sinking from sediment compaction, which GIA
+does not include.
+
+**Planned (Phase 2b):** local land motion from GNSS velocities (NGL MIDAS) and InSAR where
+available, replacing the GIA land-motion rate where measurements exist.
 
 ---
 

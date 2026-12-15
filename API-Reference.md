@@ -72,6 +72,9 @@ Render a 256×256 PNG flood overlay tile in the standard Web Mercator tile coord
 | `slr` | float | — | Direct SLR in meters (legacy mode; overrides scenario/year/pct) |
 | `connectivity` | string | `boundary` | Flood connectivity: `boundary`, `none`, `full` |
 | `water_mask` | string | `none` | Water mask: `none`, `raster` |
+| `vlm` | bool | `true` | Add GIA land motion to the scenario water level (ignored with `slr`) |
+
+Zoom levels below 5 return a transparent tile.
 
 **Response**
 
@@ -83,7 +86,7 @@ Render a 256×256 PNG flood overlay tile in the standard Web Mercator tile coord
 
 | Header | Value | Description |
 |--------|-------|-------------|
-| `X-Effective-SLR` | e.g. `0.563` | Effective SLR in meters used for this tile |
+| `X-Effective-SLR` | e.g. `0.563` | Water level in meters at the tile centre (the tile itself uses a per-pixel surface) |
 | `X-Tiles-Used` | e.g. `2` | Number of DEM tiles that intersected the tile bbox |
 | `X-Cache` | `HIT` | Present only when the response came from Redis |
 | `Cache-Control` | `public, max-age=3600` | Browser caching TTL |
@@ -119,6 +122,7 @@ counts, and estimated population affected.
 | `pct` | integer | No | Percentile (default 50) |
 | `slr` | float | No | Direct SLR override (legacy) |
 | `sample_limit` | integer | No | Max flooded pixel samples returned (default 100, max 10 000) |
+| `vlm` | bool | No | Add GIA land motion (default `true`) |
 
 \* `scenario` and `year` are required unless `slr` is provided.
 
@@ -136,6 +140,7 @@ counts, and estimated population affected.
   "scenario": "ssp245",
   "year": 2100,
   "percentile": 50,
+  "land_motion_applied": true,
   "tiles_used": ["DiluviumDEM_N25_00_W081_00"],
   "crs": "EPSG:4326",
   "elevation_min": -2.1,
@@ -154,7 +159,8 @@ counts, and estimated population affected.
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `slr` | float | Effective SLR used (meters) |
+| `slr` | float | Water level at the bbox centre (meters); flooding uses a per-pixel surface |
+| `land_motion_applied` | bool | Whether GIA land motion was added |
 | `tiles_used` | array | DEM tile names that intersected the bbox |
 | `elevation_min/max/mean` | float | Elevation statistics across valid DEM pixels |
 | `flooded_count` | integer | Number of DEM pixels below SLR threshold (boundary-connected) |
@@ -186,29 +192,46 @@ frontend to populate the "Sea level rise · at center" readout below the control
 | `scenario` | string | Yes | SSP scenario |
 | `year` | integer | Yes | Projection year |
 | `pct` | integer | No | Percentile (default 50) |
+| `vlm` | bool | No | Add GIA land motion (default `true`) |
 
 **Response (200)**
 
 ```json
 {
-  "slr_meters": 0.563,
+  "slr_meters": 0.662,
   "projection_source": "regional",
   "projection_product": "ar6-regional_novlm-confidence",
   "includes_vlm": false,
+  "land_motion_applied": true,
+  "land_motion_available": true,
+  "land_motion_source": "Caron et al. (2018) GIA ensemble",
+  "components": {
+    "ar6_novlm_m": 0.614,
+    "gia_sea_surface_m": -0.0324,
+    "land_motion_m": 0.0804,
+    "total_m": 0.048,
+    "vlm_rate_mm_yr": -0.924,
+    "vlm_rate_sd_mm_yr": 0.387,
+    "gia_sea_surface_rate_mm_yr": -0.341,
+    "gia_sea_surface_rate_sd_mm_yr": 0.085
+  },
   "scenario": "ssp245",
   "year": 2100,
   "percentile": 50,
-  "lat": 25.76,
-  "lon": -80.19
+  "lat": 25.7617,
+  "lon": -80.1918
 }
 ```
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `slr_meters` | float | IPCC AR6 sea-level change in metres; no vertical land motion (novlm product) |
+| `slr_meters` | float | Water level in metres: AR6 novlm, plus GIA land motion when applied |
 | `projection_source` | string | `"regional"` or `"global_mean"` |
 | `projection_product` | string | Product in use: `"ar6-regional_novlm-confidence"`, `"ar6-global-mean-embedded"`, or `"unknown"` for a file without provenance |
-| `includes_vlm` | bool or null | Whether the values include vertical land motion; `null` when unknown |
+| `includes_vlm` | bool or null | Whether the **AR6 product** includes AR6's own land-motion term (`false` for novlm); `null` when unknown |
+| `land_motion_applied` | bool | Whether GIA land motion was added to `slr_meters` |
+| `land_motion_available` | bool | Whether the server has the GIA grid loaded |
+| `components` | object | `ar6_novlm_m`, and when applied: `gia_sea_surface_m` (GIA sea-surface change since 2005), `land_motion_m` (−VLM × years since 2013), `total_m` (their sum), and the rates with their standard deviations in mm/yr |
 
 **Error responses**
 
@@ -260,6 +283,7 @@ specific location.
   "includes_vlm": false,
   "source": { "product": "ar6-regional_novlm-confidence", "md5": "…", "includes_vlm": false, "baseline": "1995-2014", "…": "…" },
   "dropped_locations": 0,
+  "land_motion": { "loaded": true, "source": "Caron et al. (2018) GIA ensemble", "ssh_constant_mm_yr": -0.0724, "baseline_year": 2005.0, "dem_epoch": 2013.0, "version": "8020d148", "…": "…" },
   "regional_loaded": true,
   "scenarios": ["ssp126", "ssp245", "ssp370", "ssp585"],
   "scenario_labels": { "ssp245": "SSP2-4.5 (Intermediate)", "…": "…" },

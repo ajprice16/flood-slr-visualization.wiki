@@ -117,14 +117,17 @@ GET /api/tiles/{z}/{x}/{y}?scenario=ssp245&year=2100&pct=50
 1. Validate z/x/y range
 2. Resolve SLR
    a. mercantile.bounds(x,y,z) → tile center lat/lon
-   b. projection.resolve_slr(lat, lon, scenario, year, pct)
-      → nearest-neighbor lookup into IPCC AR6 KD-tree, or global-mean fallback
-      → returns AR6 novlm sea-level change (no vertical land motion)
+   b. tile-centre water level for the X-Effective-SLR header:
+      projection.resolve_slr (AR6 novlm, inverse-distance weighted over the
+      nearest AR6 locations, or the global-mean fallback)
+      + land_motion.water_level_term unless vlm=false
+   c. level = ("scenario", scenario, year, pct, projection data version,
+               "off" or the GIA grid version)
 
 3. find_tiles_in_bbox(west, south, east, north)
    → walk TILE_GRID cells the tile bbox overlaps → O(k) candidate tiles
 
-4. Check Redis L2 cache (key: tile:z:x:y:slr:connectivity:water_mask)
+4. Check Redis L2 cache (key: tile:z:x:y:<level key>:connectivity:water_mask)
 
 5. render_tile_png_multi_cached(tile_paths, slr_meters, z, x, y, ...)
    (LRU-cached on the same key fields)
@@ -202,11 +205,22 @@ a handful of candidate DEM tiles regardless of how many total tiles are loaded.
 
 ## Vertical Land Motion
 
-There is currently no VLM step. The regional file is the AR6 *novlm* product, so
-`projection.resolve_slr` returns sea-level change **without** vertical land motion.
-`projection.get_product_info()` reports the product and `includes_vlm`, read from the JSON's
-`source` block (legacy files without that block report `product: "unknown"`). A per-pixel
-land-motion layer is planned; see [Data Sources](Data-Sources#vertical-land-motion).
+The regional file is the AR6 *novlm* product, so `projection.sea_level_at` returns sea-level
+change **without** vertical land motion; `projection.get_product_info()` reports the product and
+`includes_vlm` from the JSON's `source` block.
+
+`land_motion.py` adds land motion. It loads `data/gia_caron2018.json` (written by
+`download_gia.py`; optional) and interpolates the GIA rates bilinearly at each node of the
+water-level lattice:
+
+```python
+term_m = (ssh_rate * (year - 2005) - vlm_rate * (year - 2013)) / 1000
+```
+
+The term is added before the lattice is upsampled, so it varies smoothly across a tile like the
+AR6 surface does. `vlm=false` on `/tiles`, `/analyze_region` and `/resolve_slr` leaves it out.
+The level tuple's last element is `"off"` or the GIA grid's content hash, so tile caches change
+when the grid does. See [Data Sources](Data-Sources#vertical-land-motion).
 
 ---
 
