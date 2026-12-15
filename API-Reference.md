@@ -193,6 +193,8 @@ frontend to populate the "Sea level rise · at center" readout below the control
 {
   "slr_meters": 0.563,
   "projection_source": "regional",
+  "projection_product": "ar6-regional_novlm-confidence",
+  "includes_vlm": false,
   "scenario": "ssp245",
   "year": 2100,
   "percentile": 50,
@@ -203,8 +205,10 @@ frontend to populate the "Sea level rise · at center" readout below the control
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `slr_meters` | float | IPCC AR6 relative SLR (includes the AR6 VLM/GIA term) |
+| `slr_meters` | float | IPCC AR6 sea-level change in metres; no vertical land motion (novlm product) |
 | `projection_source` | string | `"regional"` or `"global_mean"` |
+| `projection_product` | string | Product in use: `"ar6-regional_novlm-confidence"`, `"ar6-global-mean-embedded"`, or `"unknown"` for a file without provenance |
+| `includes_vlm` | bool or null | Whether the values include vertical land motion; `null` when unknown |
 
 **Error responses**
 
@@ -252,10 +256,16 @@ specific location.
 
 ```json
 {
+  "product": "ar6-regional_novlm-confidence",
+  "includes_vlm": false,
+  "source": { "product": "ar6-regional_novlm-confidence", "md5": "…", "includes_vlm": false, "baseline": "1995-2014", "…": "…" },
+  "dropped_locations": 0,
+  "regional_loaded": true,
   "scenarios": ["ssp126", "ssp245", "ssp370", "ssp585"],
+  "scenario_labels": { "ssp245": "SSP2-4.5 (Intermediate)", "…": "…" },
+  "years": [2020, 2030, 2040, 2050, 2060, 2070, 2080, 2090, 2100, 2110, 2120, 2130, 2140, 2150],
   "percentiles": [5, 50, 95],
-  "years": [2030, 2040, 2050, 2060, 2070, 2080, 2090, 2100, 2110, 2120, 2130, 2140, 2150],
-  "projection_loaded": true,
+  "grid_point_count": 66190,
   "projection_at": { ... }
 }
 ```

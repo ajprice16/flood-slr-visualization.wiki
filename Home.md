@@ -20,8 +20,8 @@ inspectable:
 
 - The **sea level projections** come from the IPCC AR6 WG1 Regional Sea-Level dataset
   (Garner et al., 2022). The map looks up the *nearest IPCC station* to the tile center,
-  not a single global average. These are *relative* sea-level projections, so vertical land
-  motion (subsidence, uplift, post-glacial rebound) is already built into the regional values.
+  not a single global average. The app uses AR6's no-VLM variant, so vertical land motion
+  (subsidence, uplift, post-glacial rebound) is **not** currently included.
 - **Elevations** come from DiluviumDEM, a coastal-optimized DEM that corrects known overestimates
   of SRTM in low-lying coastal areas.
 - **Population exposure** is computed from WorldPop 2020 ~1 km gridded population.
@@ -70,10 +70,10 @@ when present, falling back to an embedded global-mean table from IPCC AR6 Table 
 ### Vertical land motion
 
 Many coastal cities are *moving* relative to mean sea level. Tokyo Bay, the Bengal delta, and
-Jakarta are sinking; northern Scandinavia is rising. The tool does not model this separately —
-the IPCC AR6 regional dataset reports *relative* sea level, which already incorporates a
-vertical land motion / GIA background term, so the per-location projection reflects land motion
-without a separate correction step.
+Jakarta are sinking; northern Scandinavia is rising. The map does not include this yet: it uses
+AR6's projections without the land-motion term, so sinking places will flood sooner than shown
+and rising places later. A land-motion layer built from GNSS, InSAR and a GIA model is planned;
+see [Data Sources](Data-Sources#vertical-land-motion).
 
 ### Population impact estimates
 

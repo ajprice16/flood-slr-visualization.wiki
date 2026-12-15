@@ -68,8 +68,9 @@ urban core are projected to be below the effective sea level.
 
 New Orleans is one of the most vulnerable cities in the world, with large portions already
 below sea level and relying on levee systems. The story uses SSP5-8.5 to illustrate a high-
-emissions trajectory where subsidence and SLR combine to put the greater New Orleans basin
-well below projected sea level.
+emissions trajectory that puts the greater New Orleans basin well below projected sea level.
+The basin is also sinking, which the map does not yet include, so the flooding shown is if
+anything an underestimate.
 
 ![Story Mode — New Orleans](images/story-new-orleans.png)
 

@@ -119,7 +119,7 @@ GET /api/tiles/{z}/{x}/{y}?scenario=ssp245&year=2100&pct=50
    a. mercantile.bounds(x,y,z) → tile center lat/lon
    b. projection.resolve_slr(lat, lon, scenario, year, pct)
       → nearest-neighbor lookup into IPCC AR6 KD-tree, or global-mean fallback
-      → returns relative SLR (AR6 VLM/GIA term already included)
+      → returns AR6 novlm sea-level change (no vertical land motion)
 
 3. find_tiles_in_bbox(west, south, east, north)
    → walk TILE_GRID cells the tile bbox overlaps → O(k) candidate tiles
@@ -202,10 +202,11 @@ a handful of candidate DEM tiles regardless of how many total tiles are loaded.
 
 ## Vertical Land Motion
 
-There is no separate VLM resolution step. The IPCC AR6 regional product is *relative* sea level
-and already includes a vertical land motion / GIA background term, so `projection.resolve_slr`
-returns a value that reflects local land motion (subsidence, uplift, post-glacial rebound)
-without an additional correction.
+There is currently no VLM step. The regional file is the AR6 *novlm* product, so
+`projection.resolve_slr` returns sea-level change **without** vertical land motion.
+`projection.get_product_info()` reports the product and `includes_vlm`, read from the JSON's
+`source` block (legacy files without that block report `product: "unknown"`). A per-pixel
+land-motion layer is planned; see [Data Sources](Data-Sources#vertical-land-motion).
 
 ---
 

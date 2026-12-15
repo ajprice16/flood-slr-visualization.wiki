@@ -16,8 +16,8 @@ You change three things in the control panel on the left:
 3. **Projection range** — how cautious vs. pessimistic you want the estimate (low / median / high)
 
 The blue overlay on the map is the land that ends up under water at those settings. The
-projections are *relative* sea level, so they already account for whether the land itself is
-sinking or rising. The readout card below the controls tells you the sea level rise at the
+projections do not yet account for whether the land itself is sinking or rising, so sinking
+coasts may flood sooner than shown. The readout card below the controls tells you the sea level rise at the
 center of the map and roughly how many people live in the flooded area today.
 
 If you want a guided tour through five flood-vulnerable places, click **Start Story** in the
@@ -169,9 +169,9 @@ The readout card sits below the control panel once the backend has answered.
 ![Sea level rise readout](images/sidebar-effective-slr-detail.png)
 
 - **Sea level rise** — the value (meters) used to render flood tiles at the map center, from
-  the IPCC AR6 relative sea-level projection (which already includes vertical land motion / GIA).
-- **Source line** — whether the *regional* dataset or the *global mean* fallback was used, and
-  the selected percentile.
+  the IPCC AR6 projection without vertical land motion.
+- **Source line** — whether the *regional* dataset or the *global mean* fallback was used, the
+  selected percentile, and "excl. land motion" when the loaded data says it has none.
 
 ### Region Stats
 

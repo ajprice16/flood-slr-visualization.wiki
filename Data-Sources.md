@@ -12,9 +12,9 @@ For each tile the user looks at, the backend performs the same four-step computa
 1. **Find the right sea level for *this* place.** Look up the nearest IPCC AR6 regional
    sea-level station to the tile's center and read the projection curve for the chosen
    scenario, year, and percentile. If the regional dataset is absent, fall back to an
-   embedded IPCC AR6 *global mean* table from Table 9.9. These are *relative* sea-level
-   projections, so vertical land motion (GIA, subsidence, uplift) is already included in
-   the regional values.
+   embedded IPCC AR6 *global mean* table from Table 9.9. The regional values are AR6's
+   *novlm* variant, which leaves out vertical land motion (GIA, subsidence, uplift); see
+   [Vertical Land Motion](#vertical-land-motion).
 2. **Read the elevation.** Pull the intersecting region from DiluviumDEM with a windowed
    `rasterio` read, reproject it into the 256×256 Web Mercator tile grid.
 3. **Apply the threshold and connectivity filter.** Mark every pixel whose elevation is below
@@ -38,8 +38,7 @@ engineering decisions, evacuation planning, or insurance underwriting.
 The tool **does** account for:
 
 - Regional variation in sea level rise from the IPCC AR6 dataset (gravitational fingerprints
-  of ice melt, ocean dynamics, atmospheric pressure, and vertical land motion / GIA — the AR6
-  regional product is *relative* sea level)
+  of ice melt, ocean dynamics, and atmospheric pressure)
 - High-resolution coastal elevation from DiluviumDEM (which already corrects much of the
   SRTM-era overestimation in low-lying coastal zones)
 - Connectivity: removing isolated inland depressions that would otherwise be colored as
@@ -51,9 +50,10 @@ The tool **does not** account for:
 - Levees, sea walls, pumps, breakwaters, or other coastal defenses
 - Drainage, runoff, river-flood interaction, or pluvial flooding
 - Soil saturation, groundwater rise, or salinization
-- Time-varying or localized subsidence beyond what the AR6 regional VLM term captures
-  (AR6 models VLM as a linear background trend, so rapid human-induced subsidence in
-  individual delta cities may be understated)
+- Vertical land motion of any kind (GIA, subsidence, tectonic uplift). The app uses AR6's
+  no-VLM projections and a land-motion layer is planned, so for now the map understates future
+  flooding where the land is sinking (New Orleans, Jakarta, Bangkok) and overstates it where
+  the land is rising (Alaska's panhandle, northern Scandinavia, Hudson Bay)
 - Ice-sheet dynamics beyond what the IPCC AR6 percentiles already capture
 - Population change between 2020 (WorldPop snapshot) and the projection year — population
   numbers are *today's people on tomorrow's water*
@@ -120,6 +120,7 @@ Without WorldPop files the app uses a coarse density heuristic (500 people/km² 
 | **Reference** | Garner et al., 2022 |
 | **DOI** | https://doi.org/10.5281/zenodo.6382554 |
 | **Scenarios** | SSP1-2.6, SSP2-4.5, SSP3-7.0, SSP5-8.5 |
+| **Product** | `ar6-regional_novlm-confidence` (medium confidence): no background vertical land motion |
 | **Percentiles** | 5th, 50th, 95th |
 | **Years** | 2030–2150 (decadal) |
 | **Local path** | `Backend/data/ipcc_ar6_slr.json` (after download) |
@@ -152,10 +153,23 @@ for geographic variability (e.g. gravitational fingerprints of ice melt).
 
 ## Vertical Land Motion
 
-Vertical land motion (GIA, subsidence, and uplift) is **not a separate dataset** in this tool.
-The IPCC AR6 regional product is *relative* sea level, which already incorporates a vertical
-land motion / GIA background term. The tool therefore uses the AR6 regional values directly and
-does not add any additional VLM correction.
+**Vertical land motion (GIA, subsidence, uplift) is not currently included.** The app uses the
+AR6 *novlm* variant of the regional projections (`ar6-regional_novlm-confidence.zip`), which
+leaves out AR6's background land-motion term. That term combined long-term vertical land motion,
+GIA included, with the GIA-driven trend in sea-surface height, estimated from tide-gauge records
+and projected forward as a constant rate.
+
+Leaving it out matters in places. For SSP2-4.5 in 2100 (median), AR6's land-motion term is
+−1.85 m at Skagway and −1.41 m at Juneau (rapid uplift), −0.48 m at Stockholm, and +0.69 m at
+Grand Isle, Louisiana (subsidence). None of that is in the map today.
+
+`download_ipcc_ar6.py` pins the novlm zip by checksum and writes a `source` block into the JSON
+(product, md5, `includes_vlm: false`); `/api/projection_info` and `/api/resolve_slr` report it.
+
+**Planned:** a separate per-pixel land-motion layer, where water level = AR6 novlm + GIA
+sea-surface rate × (t − 2005) − land-motion rate × (t − DEM epoch). Land motion would come from
+InSAR where available (EGMS in Europe), NGL GNSS (MIDAS velocities) elsewhere, and a GIA model as
+the fallback, with a toggle in the interface.
 
 ---
 
